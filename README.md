@@ -32,7 +32,7 @@ Model-backed responses use up to two student messages. A timeout or transient pr
 
 ## Deployment
 
-Deploy the project root as Next.js with the Gemini key set as a sensitive server-side variable. The Vercel CLI can deploy directly using `vercel --prod`. Linking GitHub for automatic deployments is optional.
+Vercel tracks the GitHub repository for this demo. Push to `main` to trigger a production build. Check the commit SHA and deployment status in Vercel before sharing an update. For a separate deployment, import the project root as Next.js and set `GOOGLE_GENERATIVE_AI_API_KEY` as a sensitive server-side variable.
 
 The demo uses in-memory limits of 20 requests per client per ten minutes per server instance. For shared limits, set both Upstash REST variables and `REQUIRE_SHARED_LIMITS=1`. Outside Vercel, enable `TRUST_PROXY=1` only behind a trusted gateway that overwrites forwarded headers. The `/api/health` endpoint checks configuration. It does not contact Gemini.
 
