@@ -1,6 +1,7 @@
 import type { Hit } from "./retrieve.ts";
 import { selectHits } from "./retrieve.ts";
 import { commonReply } from "./common.ts";
+import { greetingReply } from "./greeting.ts";
 
 export type ChatTurn = {
   role: "user" | "assistant";
@@ -52,16 +53,9 @@ export function decide(question: string, history?: ChatTurn[]): Decision {
     return { action: "refuse_prediction", answer: predictionAnswer(question) };
   }
 
-  if (/^(?:hi+|hey+|hello+|good (?:morning|afternoon|evening)|namaste|नमस्ते|नमस्कार|हाय|हैलो|हेलो)(?: there)?[\s!.,?।👋]*$/iu.test(question.trim())) {
-    return {
-      action: "greet",
-      answer: isHindi(question)
-        ? "नमस्ते! Visuti Career में आपका स्वागत है। क्या आप काउंसलिंग प्लान, फीस या काउंसलर से बात करने के बारे में जानना चाहेंगे?"
-        : "Hi! Welcome to Visuti Career. Would you like to explore counselling plans, check fees, or speak with a counsellor?",
-    };
-  }
-
   const previous = history?.slice(0, -1).reverse().find(turn => turn.role === "user")?.content ?? "";
+  const greeting = greetingReply(question, previous);
+  if (greeting) return { action: "greet", answer: greeting };
   const reply = commonReply(question, previous);
   if (reply) return reply;
 

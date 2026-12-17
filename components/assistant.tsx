@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { greetingReply } from "../lib/greeting.ts";
 
 type Source = { title: string; url: string };
 type Bubble = { id: string; role: "user" | "assistant"; content: string; sources: Source[] };
@@ -45,9 +46,14 @@ export function Assistant({ embedded = false }: { embedded?: boolean }) {
     const content = text.trim();
     if (!content || sending) return;
     const history = [...bubbles, { id: crypto.randomUUID(), role: "user" as const, content, sources: [] }];
-    setBubbles(history);
     setDraft("");
     setChatError("");
+    const greeting = greetingReply(content, bubbles.at(-2)?.content);
+    if (greeting) {
+      setBubbles([...history, { id: crypto.randomUUID(), role: "assistant", content: greeting, sources: [] }]);
+      return;
+    }
+    setBubbles(history);
     setSending(true);
     try {
       const response = await fetch("/api/chat", {
@@ -166,7 +172,9 @@ export function Assistant({ embedded = false }: { embedded?: boolean }) {
                 </article>
               ))
             )}
-            {sending && <span role="status">Checking Visuti’s pages…</span>}
+            {sending && bubbles.at(-1)?.role === "user" && (
+              <span className="fine" role="status">Preparing your answer…</span>
+            )}
           </div>
           <form className="composer" onSubmit={onChatSubmit}>
             <label className="sr-only" htmlFor="question">
@@ -182,13 +190,13 @@ export function Assistant({ embedded = false }: { embedded?: boolean }) {
               }}
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
-              placeholder="Ask about a plan, the office, or a published notice"
+              placeholder="Ask about counselling plans, fees, or upcoming steps"
               maxLength={2000}
               rows={2}
               required
             />
             <button type="submit" disabled={sending || draft.trim().length === 0}>
-              {sending ? "Sending" : "Send"}
+              Send
             </button>
             {chatError ? <p role="alert" className="fine">{chatError}</p> : null}
             <p className="fine">AI may process your questions through Google Gemini. Keep personal details out of chat.</p>

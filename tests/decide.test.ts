@@ -1,6 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { decide } from "../lib/decide.ts";
+import { greetingReply } from "../lib/greeting.ts";
+
+test("local greetings are brief on repeat and leave real questions to the API", () => {
+  assert.match(greetingReply("hey")!, /plans/);
+  assert.equal(greetingReply("hey!", "Hello"), "Hi! What would you like to know?");
+  assert.match(greetingReply("नमस्ते")!, /^नमस्ते/);
+  assert.equal(greetingReply("Hey, what are the fees?"), undefined);
+  assert.equal(greetingReply("Hello, my rank is 12000"), undefined);
+});
 
 test("short requests for contact details and terms return the right source without Gemini", () => {
   for (const q of ["contact details", "Can I get your contact info?", "How can I contact Visuti?", "संपर्क विवरण", "terms", "Terms & conditions", "What are your terms?", "शर्तें"]) {
