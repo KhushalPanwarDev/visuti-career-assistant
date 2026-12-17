@@ -1,0 +1,9 @@
+.env*
+.cursor/
+.next/
+node_modules/
+*.zip
+*.pem
+*service-account*.json
+docs/
+*.tsbuildinfo
